@@ -12,18 +12,30 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "org.openmcx.client"
+        applicationId = "com.virtuser.mcx"
         minSdk = 30
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.1.0-virtuser"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    // Virtuser demo signing key (android/virtuser-demo.jks, decoded from virtuser-demo.jks.b64 by the workflow). Demo only: before SIMs carry an ARA-M rule naming this
+    // certificate, move the key to a GitHub Actions secret and generate a new one.
+    signingConfigs {
+        create("virtuser") {
+            storeFile = rootProject.file("virtuser-demo.jks")
+            storePassword = System.getenv("VIRTUSER_KEYSTORE_PASSWORD") ?: "virtuser-demo"
+            keyAlias = "virtuser-mcx"
+            keyPassword = System.getenv("VIRTUSER_KEY_PASSWORD") ?: "virtuser-demo"
+        }
+    }
     buildTypes {
+        getByName("debug") { signingConfig = signingConfigs.getByName("virtuser") }
         // The develop APK (apk/openmcx-client-develop.apk): the debug build, with its debug control for the tests and the
         // same signature, but the libraries shrunk by R8 and unused resources removed.
         create("develop") {
             initWith(getByName("debug"))
+            signingConfig = signingConfigs.getByName("virtuser")
             isMinifyEnabled = true
             isShrinkResources = true
             versionNameSuffix = "-develop"

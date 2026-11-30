@@ -25,7 +25,8 @@ import java.time.format.DateTimeFormatter
  * user does not change the private user identity):
  * - a card with carrier privileges whose ISIM has its identities, and a system that offers IMS AKA: IMS AKA through the
  *   offered P-CSCF, on any network (TS 33.180 clause 6.2.1; TS 33.203 allows IMS AKA on any access);
- * - otherwise on mobile data: no registration, as SIP digest "shall not apply" there (TS 33.203 clauses N.1, O.1.1);
+ * - otherwise on mobile data: upstream does not register (TS 33.203 clauses N.1, O.1.1); this Virtuser demo build uses
+ *   SIP digest over TLS instead, a deliberate deviation for demos over public LTE;
  * - otherwise (Wi-Fi, Ethernet): SIP digest over TLS, which TS 33.180 clause 6.2.1 allows on non-3GPP access.
  * No fallback to digest after an IMS AKA failure (TS 33.203 clause O.1.1 NOTE 2): the next decision comes with the
  * next start or network change.
@@ -74,7 +75,10 @@ object AccessDecision {
             SipAccess.ImsAka(AndroidImsAkaPlatform(context, card), aka) to
                 State("IMS AKA", "card and network ready", cardText)
         } else if (onMobileData(context)) {
-            SipAccess.Refused("mobile data needs the card: $why") to State("not registered", "mobile data needs the card", cardText)
+            // Virtuser demo build: SIP digest over TLS on mobile data too, where upstream refuses to register
+            // (TS 33.203 clauses N.1, O.1.1). A deliberate deviation from TS 33.180 clause 6.2.1 for demos over
+            // public LTE without an ISIM card; IMS AKA still wins whenever a privileged card and P-CSCF are present.
+            SipAccess.Digest to State("SIP digest", "mobile data, digest over TLS (Virtuser demo); $why", cardText)
         } else {
             SipAccess.Digest to State("SIP digest", why, cardText)
         }
