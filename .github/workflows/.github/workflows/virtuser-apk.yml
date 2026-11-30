@@ -1,0 +1,46 @@
+# Builds the Virtuser MCX demo APK (android/, develop build type) and publishes it as a GitHub release.
+name: Virtuser APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build develop APK
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          chmod +x gradlew
+          base64 -d virtuser-demo.jks.b64 > virtuser-demo.jks
+          ./gradlew --no-daemon :app:assembleDevelop
+          mkdir -p ../out
+          cp app/build/outputs/apk/develop/*.apk ../out/virtuser-mcx-demo.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: virtuser-mcx-demo
+          path: out/virtuser-mcx-demo.apk
+      - name: Publish release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="virtuser-demo-${{ github.run_number }}"
+          gh release create "$tag" out/virtuser-mcx-demo.apk \
+            --title "Virtuser MCX demo build ${{ github.run_number }}" \
+            --notes "Virtuser demo build of the OpenMCX Android client (AGPL-3.0-or-later). Package com.virtuser.mcx; SIP digest over TLS on mobile data (deviation from TS 33.180 6.2.1, demo use only). Source: this repository at ${{ github.sha }}."
