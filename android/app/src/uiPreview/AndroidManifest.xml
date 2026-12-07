@@ -11,6 +11,7 @@
         <receiver android:name=".CallActionReceiver" tools:node="remove" />
         <receiver android:name=".KeepaliveReceiver" tools:node="remove" />
         <receiver android:name=".input.PttKeyReceiver" tools:node="remove" />
+        <receiver android:name=".input.KnoxPttKeyReceiver" tools:node="remove" />
         <service android:name=".McxService" tools:node="remove" />
         <activity
             android:name=".preview.PreviewActivity"

@@ -71,6 +71,24 @@
                 <action android:name="com.sonim.intent.action.PTT_KEY_UP" />
                 <action android:name="org.openmcx.client.action.PTT_DOWN" />
                 <action android:name="org.openmcx.client.action.PTT_UP" />
+                <!-- Samsung XCover key, unmanaged (no Knox licence): chosen in Settings > XCover key. -->
+                <action android:name="com.samsung.android.knox.intent.action.HARD_KEY_REPORT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Lists this app under Settings > Advanced features > XCover key on Samsung rugged handsets. -->
+        <meta-data
+            android:name="com.samsung.android.knox.intent.action.HARD_KEY_PRESS"
+            android:value="true" />
+
+        <!-- Samsung XCover key, managed by Knox Service Plugin / Knox Configure (custom intents). Only Knox holds the permission. -->
+        <receiver
+            android:name=".input.KnoxPttKeyReceiver"
+            android:exported="true"
+            android:permission="com.samsung.android.knox.permission.KNOX_CUSTOM_SETTING">
+            <intent-filter>
+                <action android:name="com.virtuser.mcx.action.PTT_PRESS" />
+                <action android:name="com.virtuser.mcx.action.PTT_RELEASE" />
             </intent-filter>
         </receiver>
 
